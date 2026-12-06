@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureChat - Applied Cryptography Demo</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">&#128274;</span>
+    <div><h1>SecureChat</h1><small>RSA-2048 identity &middot; AES-256-GCM &middot; signed key agreement</small></div></div>
+  <div class="head-right">
+    <span class="chip" id="chipProfile">-</span>
+    <span class="pill off" id="connPill">Disconnected</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT -->
+  <aside>
+    <section class="card">
+      <h2>Your identity</h2>
+      <p class="muted small">SHA-256 fingerprint of your RSA-2048 public key. Read it aloud to the other person.</p>
+      <div class="fp" id="myFp">-</div>
+      <div class="row"><button class="ghost sm" id="btnCopyFp">Copy</button>
+        <span class="muted small" id="keyNote"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Progress</h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="card">
+      <h2>Actions</h2>
+      <div class="btns">
+        <button class="primary" id="btnConnect">Connect to peer</button>
+        <button class="danger hidden" id="btnDisconnect">Disconnect</button>
+        <button id="btnSendKey" disabled>Send my public key</button>
+        <button id="btnKeyAgree" disabled>Start key agreement</button>
+        <label class="toggle"><input type="checkbox" id="chkPlain" disabled>
+          <span>Force clear text (demo)</span></label>
+      </div>
+      <details class="demo"><summary>Attack demos</summary>
+        <div class="btns">
+          <button class="warn sm" id="btnTamper" disabled>Send tampered key message</button>
+          <button class="warn sm" id="btnReplay" disabled>Replay old key message</button>
+        </div>
+      </details>
+    </section>
+  </aside>
+
+  <!-- CENTER -->
+  <section class="card chat">
+    <div class="chat-head">
+      <div><h2>Conversation</h2><span class="muted small" id="peerLine">Not connected</span></div>
+      <span class="badge clear" id="chanBadge">&#128275; Clear text</span>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="composer">
+      <input id="msgInput" placeholder="Type a message..." autocomplete="off" disabled>
+      <button class="primary" id="btnSend" disabled>Send</button>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="right">
+    <section class="card tabs">
+      <nav>
+        <button class="tab active" data-tab="sec">Security checks</button>
+        <button class="tab" data-tab="wire">Wire view</button>
+        <button class="tab" data-tab="log">Log</button>
+      </nav>
+      <div class="pane active" id="pane-sec">
+        <div class="trust" id="trustBox"></div>
+        <div id="verifyList"><p class="muted small">Key-agreement verification steps will appear here.</p></div>
+      </div>
+      <div class="pane" id="pane-wire">
+        <p class="muted small">Every frame sent/received over TCP, exactly as an eavesdropper (Wireshark) would see it.</p>
+        <div id="wireList"></div>
+      </div>
+      <div class="pane" id="pane-log"><div id="logList"></div></div>
+    </section>
+  </aside>
+</main>
+
+<!-- connect modal -->
+<div class="modal hidden" id="connectModal"><div class="dialog">
+  <h2>Connect to the other client</h2>
+  <label class="opt"><input type="radio" name="cmode" value="connect" checked>
+    <div><b>I connect to the other client</b><small>Enter the IP address of the machine that is waiting.</small></div></label>
+  <input id="ipInput" placeholder="e.g. 192.168.1.10">
+  <label class="opt"><input type="radio" name="cmode" value="listen">
+    <div><b>I wait for the other client</b><small>Start this first on one machine, then connect from the other.</small></div></label>
+  <label class="small muted">TCP port <input id="portInput" type="number" value="5000" style="width:90px"></label>
+  <div class="row end"><button class="ghost" id="connCancel">Cancel</button><button class="primary" id="connGo">Start</button></div>
+</div></div>
+
+<!-- fingerprint verification modal -->
+<div class="modal hidden" id="verifyModal"><div class="dialog wide">
+  <h2>&#128273; Verify the peer's fingerprint</h2>
+  <p>You received a public key. Before trusting it, compare the fingerprint below with the one the other person sees
+     under <b>"Your identity"</b> - by voice, phone or side by side. Do <b>not</b> trust it just because it arrived over the network.</p>
+  <div class="fp big" id="pendingFp"></div>
+  <div class="row end">
+    <button class="danger" id="btnReject">They do NOT match - reject</button>
+    <button class="primary" id="btnTrust">They match - trust this key</button>
+  </div>
+</div></div>
+
+<div id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
